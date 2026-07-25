@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Dashboard – Exercise</title>
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 460px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+
+    form {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #status {
+      min-height: 24px;
+      margin: 12px 0;
+      color: #b00;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .card .temp {
+      font-size: 40px;
+      margin: 4px 0;
+    }
+
+    .card .desc {
+      text-transform: capitalize;
+      color: #555;
+    }
+
+    .chip {
+      margin: 4px 4px 0 0;
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 999px;
+      background: #f5f5f5;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Weather Dashboard</h1>
+
+  <form id="search-form">
+    <input
+      id="city-input"
+      type="text"
+      placeholder="Enter a city (e.g. Nairobi)"
+      required
+    />
+    <button type="submit">Search</button>
+  </form>
+
+  <div id="status"></div> <!-- loading / error messages go here -->
+  <div id="weather"></div> <!-- the weather card goes here -->
+  <div id="recent"></div> <!-- (bonus) recent searches -->
+
+  <script>
+   
+     // STEP 0
+
+    const API_KEY = "638131fc9c7909bbdad4272359c282b4";
+    const BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
+
+    const form = document.querySelector("#search-form");
+    const input = document.querySelector("#city-input");
+    const statusEl = document.querySelector("#status");
+    const weatherEl = document.querySelector("#weather");
+
+    // Step 1
+
+   async function getWeather(city) {
+
+  const url = `${BASE_URL}?q=${city}&units=metric&appid=${API_KEY}`;
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("City not found");
+  }
+
+  return await response.json();
+
+}
+
+    // step 2
+
+     function renderWeather(data) {
+
+  weatherEl.innerHTML = `
+
+    <div class="card">
+
+      <h2>${data.name}</h2>
+
+      <p class="temp">${data.main.temp}°C</p>
+
+      <p class="desc">${data.weather[0].description}</p>
+
+    </div>
+  `;
+
+}
+
+    // Step 3
+
+   form.addEventListener("submit", async (e) => {
+
+  e.preventDefault();
+
+  const city = input.value;
+
+  statusEl.textContent = "Loading...";
+  weatherEl.innerHTML = "";
+
+  try {
+
+    const data = await getWeather(city);
+
+    statusEl.textContent = "";
+
+    renderWeather(data);
+
+  } catch (err) {
+
+    statusEl.textContent = err.message;
+
+  }
+
+});
+
+  </script>
+
+</body>
+</html>
